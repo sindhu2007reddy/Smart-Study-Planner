@@ -40,6 +40,13 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/sessions', sessionRoutes);
 
+app.use((error, req, res, next) => {
+    if (error.message === 'Origin not allowed by CORS') {
+        return res.status(403).json({ message: error.message });
+    }
+    return next(error);
+});
+
 // Server configuration
 const PORT = process.env.PORT || 5000;
 

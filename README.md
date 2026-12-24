@@ -35,7 +35,29 @@ Import `postman/Smart-Study-Planner.postman_collection.json` into Postman. Set `
 ## Render deployment
 
 1. Push the project to GitHub.
-2. Create a Render Blueprint from `render.yaml`.
-3. Set `MONGO_URI` and `CLIENT_URL` for the API service.
-4. Set `VITE_API_URL` for the static client service to the deployed API URL.
-5. Redeploy the static client after setting `VITE_API_URL`.
+2. In Render, select **New > Blueprint** and connect this GitHub repository.
+3. Confirm the API service is named `smart-study-planner-api` and the static client is named `smart-study-planner-client`.
+4. Set `MONGO_URI` for the API service to the MongoDB Atlas connection string.
+5. Set `JWT_SECRET` to a new strong random value. Rotate the old secret if it has ever been shared.
+6. `CLIENT_URL` is configured as `https://smart-study-planner-oawg.onrender.com`.
+7. `VITE_API_URL` is configured as `https://smart-study-planner-api-jz7n.onrender.com`.
+8. Deploy the Blueprint, wait for MongoDB connection success, and open `/api/health`.
+9. In Atlas, add `0.0.0.0/0` temporarily for testing or add Render's outbound IP range if your account supports it.
+10. Redeploy the static client with **Clear build cache & deploy** because Vite bakes `VITE_*` values into the bundle.
+
+Example environment values:
+
+- API: `VITE_API_URL=https://smart-study-planner-api-jz7n.onrender.com`
+- API CORS: `CLIENT_URL=https://smart-study-planner-oawg.onrender.com`
+- Frontend: `VITE_API_URL=https://smart-study-planner-api-jz7n.onrender.com`
+
+Do not include a trailing slash in `VITE_API_URL` or `CLIENT_URL`.
+
+## Postman testing
+
+1. Import `postman/Smart-Study-Planner.postman_collection.json`.
+2. Confirm the `baseUrl` variable is `https://smart-study-planner-api-jz7n.onrender.com`.
+3. Run **Health**, **Register**, and **Login**.
+4. The Login test script automatically saves the returned JWT in the `token` collection variable.
+5. Run **Create Session**, **Get Sessions**, **Update Session**, and **Delete Session**.
+6. The Create Session test script automatically saves `_id` in `sessionId`.
